@@ -25,6 +25,7 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final robot = Provider.of<Robot>(context);
+    robot.doStuff();
     return Scaffold(
         appBar: AppBar(
           title: Text(Strings.appTitle),
