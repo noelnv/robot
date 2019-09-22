@@ -71,6 +71,7 @@ class VerticalSliderState extends State<VerticalSlider> {
             onChanged: (double value) {
               setState(() {
                 _sliderValue = value;
+                print("SliderValue: $value");
                 widget._valueChangedListener(value.toInt());
               });
             },

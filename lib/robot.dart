@@ -17,9 +17,8 @@ class Robot with ChangeNotifier {
     int newPosition = _constrain(value);
     if (_servoPositionLeft != newPosition) {
       _servoPositionLeft = _constrain(value);
-      print("LEFT $_servoPositionLeft");
       notifyListeners();
-      write("LEFT $_servoPositionLeft\r\n");
+      write();
     }
   }
 
@@ -29,9 +28,8 @@ class Robot with ChangeNotifier {
     int newPosition = _constrain(value);
     if (_servoPositionRight != newPosition) {
       _servoPositionRight = _constrain(value);
-      print("RIGHT $_servoPositionRight");
       notifyListeners();
-      write("RIGHT $_servoPositionRight\r\n");
+      write();
     }
   }
 
@@ -75,10 +73,11 @@ class Robot with ChangeNotifier {
     });
   }
 
-  void write(String command) async {
+  void write() async {
     if (_serial != null) {
       try {
-        await _serial.write(utf8.encode(command));
+        final String cmd = "P $_servoPositionLeft $_servoPositionRight\r\n";
+        await _serial.write(utf8.encode(cmd));
       } catch (e) {
         print(e);
       }
