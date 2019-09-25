@@ -3,13 +3,17 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_blue/flutter_blue.dart';
-
+import 'package:tuple/tuple.dart';
 import 'constants.dart';
 
 class Robot with ChangeNotifier {
   int _servoPositionLeft = Constants.SERVO_DEFAULT;
   int _servoPositionRight = Constants.SERVO_DEFAULT;
   BluetoothCharacteristic _serial;
+  StreamSubscription _recording;
+  List<Tuple2<int,int>> _tape = List();
+
+  StreamSubscription _playback;
 
   int get servoPositionLeft => _servoPositionLeft;
 
@@ -44,33 +48,33 @@ class Robot with ChangeNotifier {
   }
 
   void doStuff() {
-    FlutterBlue flutterBlue = FlutterBlue.instance;
-    StreamSubscription<ScanResult> scanSubscription;
-    flutterBlue.isScanning.listen((isScanning) {
-      if (!isScanning) {
-        scanSubscription = flutterBlue
-            .scan(timeout: Duration(seconds: 30))
-            .listen((scanResult) async {
-          // do something with scan result
-          var device = scanResult.device;
-          if (device.name == "Bluno") {
-            scanSubscription.cancel();
-            await device.connect();
-            List<BluetoothService> services = await device.discoverServices();
-            services.forEach((service) async {
-              if (service.uuid ==
-                  Guid("0000dfb0-0000-1000-8000-00805f9b34fb")) {
-                for (BluetoothCharacteristic c in service.characteristics) {
-                  if (c.uuid == Guid("0000dfb1-0000-1000-8000-00805f9b34fb")) {
-                    _serial = c;
-                  }
-                }
-              }
-            });
-          }
-        });
-      }
-    });
+//    FlutterBlue flutterBlue = FlutterBlue.instance;
+//    StreamSubscription<ScanResult> scanSubscription;
+//    flutterBlue.isScanning.listen((isScanning) {
+//      if (!isScanning) {
+//        scanSubscription = flutterBlue
+//            .scan(timeout: Duration(seconds: 30))
+//            .listen((scanResult) async {
+//          // do something with scan result
+//          var device = scanResult.device;
+//          if (device.name == "Bluno") {
+//            scanSubscription.cancel();
+//            await device.connect();
+//            List<BluetoothService> services = await device.discoverServices();
+//            services.forEach((service) async {
+//              if (service.uuid ==
+//                  Guid("0000dfb0-0000-1000-8000-00805f9b34fb")) {
+//                for (BluetoothCharacteristic c in service.characteristics) {
+//                  if (c.uuid == Guid("0000dfb1-0000-1000-8000-00805f9b34fb")) {
+//                    _serial = c;
+//                  }
+//                }
+//              }
+//            });
+//          }
+//        });
+//      }
+//    });
   }
 
   void write() async {
@@ -82,5 +86,36 @@ class Robot with ChangeNotifier {
         print(e);
       }
     }
+  }
+
+  void startRecording() {
+    _recording = new Stream.periodic(new Duration(seconds: 1)).listen((_) {
+      final tuple = Tuple2<int, int>(_servoPositionLeft, _servoPositionRight);
+      _tape.add(tuple);
+      print(_tape);
+    });
+  }
+
+  void stopRecording() {
+    if (_recording != null) {
+      _recording.cancel();
+    }
+    if (_playback != null) {
+      _playback.cancel();
+    }
+  }
+
+  void playRecording() {
+    int pos = 0;
+    _playback = new Stream.periodic(new Duration(seconds: 1)).listen((_) {
+      if(pos >= _tape.length){
+        pos = 0;
+      }
+      final tuple = _tape[pos];
+      print(tuple);
+      this.servoPositionLeft = tuple.item1;
+      this.servoPositionLeft = tuple.item2;
+      pos++;
+    });
   }
 }

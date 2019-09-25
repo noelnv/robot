@@ -36,7 +36,18 @@ class HomePage extends StatelessWidget {
             VerticalSlider(90, (int leftServoValue) {
               robot.servoPositionLeft = leftServoValue;
             }),
-
+            MaterialButton(
+              child: Text("REC"),
+              onPressed: robot.startRecording,
+            ),
+            MaterialButton(
+              child: Text("STOP"),
+              onPressed: robot.stopRecording,
+            ),
+            MaterialButton(
+              child: Text("PLAY"),
+              onPressed: robot.playRecording,
+            ),
             VerticalSlider(90, (int rightServoValue) {
               robot.servoPositionRight = rightServoValue;
             }),
@@ -71,7 +82,6 @@ class VerticalSliderState extends State<VerticalSlider> {
             onChanged: (double value) {
               setState(() {
                 _sliderValue = value;
-                print("SliderValue: $value");
                 widget._valueChangedListener(value.toInt());
               });
             },
