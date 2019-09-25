@@ -89,7 +89,7 @@ class Robot with ChangeNotifier {
   }
 
   void startRecording() {
-    _recording = new Stream.periodic(new Duration(seconds: 1)).listen((_) {
+    _recording = new Stream.periodic(new Duration(milliseconds: Constants.FRAME_RATE)).listen((_) {
       final tuple = Tuple2<int, int>(_servoPositionLeft, _servoPositionRight);
       _tape.add(tuple);
       print(_tape);
@@ -107,14 +107,14 @@ class Robot with ChangeNotifier {
 
   void playRecording() {
     int pos = 0;
-    _playback = new Stream.periodic(new Duration(seconds: 1)).listen((_) {
+    _playback = new Stream.periodic(new Duration(milliseconds: Constants.FRAME_RATE)).listen((_) {
       if(pos >= _tape.length){
         pos = 0;
       }
       final tuple = _tape[pos];
       print(tuple);
       this.servoPositionLeft = tuple.item1;
-      this.servoPositionLeft = tuple.item2;
+      this.servoPositionRight = tuple.item2;
       pos++;
     });
   }

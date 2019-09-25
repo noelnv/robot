@@ -33,7 +33,7 @@ class HomePage extends StatelessWidget {
         body: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            VerticalSlider(90, (int leftServoValue) {
+            VerticalSlider(true, (int leftServoValue) {
               robot.servoPositionLeft = leftServoValue;
             }),
             MaterialButton(
@@ -48,7 +48,7 @@ class HomePage extends StatelessWidget {
               child: Text("PLAY"),
               onPressed: robot.playRecording,
             ),
-            VerticalSlider(90, (int rightServoValue) {
+            VerticalSlider(false, (int rightServoValue) {
               robot.servoPositionRight = rightServoValue;
             }),
           ],
@@ -57,36 +57,34 @@ class HomePage extends StatelessWidget {
 }
 
 class VerticalSlider extends StatefulWidget {
-  final int _defaultValue;
+  final bool _left;
   final Function _valueChangedListener;
 
-  VerticalSlider(this._defaultValue, this._valueChangedListener);
+  VerticalSlider(this._left, this._valueChangedListener);
 
   @override
   State<StatefulWidget> createState() {
-    return VerticalSliderState(_defaultValue.toDouble());
+    return VerticalSliderState();
   }
+
 }
 
 class VerticalSliderState extends State<VerticalSlider> {
-  double _sliderValue;
-
-
-  VerticalSliderState(this._sliderValue);
-
+  VerticalSliderState();
   @override
   Widget build(BuildContext context) {
+    final robot = Provider.of<Robot>(context);
     return RotatedBox(
         quarterTurns: 1,
         child: Slider(
             onChanged: (double value) {
               setState(() {
-                _sliderValue = value;
                 widget._valueChangedListener(value.toInt());
               });
             },
             max: Constants.SERVO_MAX.toDouble(),
             min: Constants.SERVO_MIN.toDouble(),
-            value: _sliderValue));
+            value: widget._left ? robot.servoPositionLeft.toDouble() : robot.servoPositionRight.toDouble()
+        ));
   }
 }
