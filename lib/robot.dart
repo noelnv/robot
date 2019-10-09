@@ -48,33 +48,33 @@ class Robot with ChangeNotifier {
   }
 
   void doStuff() {
-//    FlutterBlue flutterBlue = FlutterBlue.instance;
-//    StreamSubscription<ScanResult> scanSubscription;
-//    flutterBlue.isScanning.listen((isScanning) {
-//      if (!isScanning) {
-//        scanSubscription = flutterBlue
-//            .scan(timeout: Duration(seconds: 30))
-//            .listen((scanResult) async {
-//          // do something with scan result
-//          var device = scanResult.device;
-//          if (device.name == "Bluno") {
-//            scanSubscription.cancel();
-//            await device.connect();
-//            List<BluetoothService> services = await device.discoverServices();
-//            services.forEach((service) async {
-//              if (service.uuid ==
-//                  Guid("0000dfb0-0000-1000-8000-00805f9b34fb")) {
-//                for (BluetoothCharacteristic c in service.characteristics) {
-//                  if (c.uuid == Guid("0000dfb1-0000-1000-8000-00805f9b34fb")) {
-//                    _serial = c;
-//                  }
-//                }
-//              }
-//            });
-//          }
-//        });
-//      }
-//    });
+    FlutterBlue flutterBlue = FlutterBlue.instance;
+    StreamSubscription<ScanResult> scanSubscription;
+    flutterBlue.isScanning.listen((isScanning) {
+      if (!isScanning) {
+        scanSubscription = flutterBlue
+            .scan(timeout: Duration(seconds: 30))
+            .listen((scanResult) async {
+          // do something with scan result
+          var device = scanResult.device;
+          if (device.name == "Bluno") {
+            scanSubscription.cancel();
+            await device.connect();
+            List<BluetoothService> services = await device.discoverServices();
+            services.forEach((service) async {
+              if (service.uuid ==
+                  Guid("0000dfb0-0000-1000-8000-00805f9b34fb")) {
+                for (BluetoothCharacteristic c in service.characteristics) {
+                  if (c.uuid == Guid("0000dfb1-0000-1000-8000-00805f9b34fb")) {
+                    _serial = c;
+                  }
+                }
+              }
+            });
+          }
+        });
+      }
+    });
   }
 
   void write() async {
